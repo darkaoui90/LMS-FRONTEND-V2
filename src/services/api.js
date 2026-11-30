@@ -1,11 +1,23 @@
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+// In development, Vite forwards /api to the backend. A deployed site can set VITE_API_URL.
+export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+async function send(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new Error(
+      "Cannot reach the LMS API. Check that the backend is running.",
+    );
+  }
+}
 
 export async function api(path, { token, body, method = "GET", signal } = {}) {
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body && !(body instanceof FormData))
     headers["Content-Type"] = "application/json";
-  const response = await fetch(API_URL + "/api" + path, {
+  const response = await send(API_URL + "/api" + path, {
     method,
     headers,
     signal,
@@ -15,7 +27,10 @@ export async function api(path, { token, body, method = "GET", signal } = {}) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(
-      data.message || "Something went wrong. Please try again.",
+      data.message ||
+        (response.status >= 500
+          ? "The LMS API is unavailable. Check that the backend is running."
+          : "Something went wrong. Please try again."),
     );
     error.status = response.status;
     throw error;
@@ -24,7 +39,7 @@ export async function api(path, { token, body, method = "GET", signal } = {}) {
 }
 
 export async function downloadFile(resourceId, token) {
-  const response = await fetch(
+  const response = await send(
     `${API_URL}/api/progress/resources/${resourceId}/file`,
     {
       headers: { Authorization: `Bearer ${token}` },
@@ -48,7 +63,7 @@ async function readResponse(response) {
 }
 
 export async function login(email, password) {
-  const response = await fetch(API_URL + "/api/auth/login", {
+  const response = await send(API_URL + "/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -57,7 +72,7 @@ export async function login(email, password) {
 }
 
 export async function registerLearner(name, email, password) {
-  const response = await fetch(API_URL + "/api/auth/register", {
+  const response = await send(API_URL + "/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, email, password }),

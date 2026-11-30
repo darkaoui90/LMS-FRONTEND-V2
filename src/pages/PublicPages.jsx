@@ -33,7 +33,12 @@ function CourseTile({ course }) {
 }
 
 export function Home() {
-  const { data } = useFetch("/courses?sort=-createdAt");
+  const [retry, setRetry] = useState(0);
+  const { data, loading, error } = useFetch(
+    "/courses?sort=-createdAt",
+    undefined,
+    retry,
+  );
   return (
     <>
       <section className="hero">
@@ -63,19 +68,37 @@ export function Home() {
         </div>
         <Link to="/courses">View all courses →</Link>
       </div>
-      <div className="catalog-grid">
-        {(data?.courses || []).slice(0, 3).map((course) => (
-          <CourseTile key={course._id} course={course} />
-        ))}
-      </div>
+      {loading ? (
+        <Loading />
+      ) : error ? (
+        <div className="catalog-message">
+          <ErrorMessage>{error}</ErrorMessage>
+          <button onClick={() => setRetry((value) => value + 1)}>
+            Try again
+          </button>
+        </div>
+      ) : data?.courses?.length ? (
+        <div className="catalog-grid">
+          {data.courses.slice(0, 3).map((course) => (
+            <CourseTile key={course._id} course={course} />
+          ))}
+        </div>
+      ) : (
+        <div className="catalog-message">No courses available yet.</div>
+      )}
     </>
   );
 }
 
 export function Catalog() {
   const [params, setParams] = useSearchParams();
-  const { data, loading, error } = useFetch(`/courses?${params.toString()}`);
-  const allCourses = useFetch("/courses");
+  const [retry, setRetry] = useState(0);
+  const { data, loading, error } = useFetch(
+    `/courses?${params.toString()}`,
+    undefined,
+    retry,
+  );
+  const allCourses = useFetch("/courses", undefined, retry);
   const courses = data?.courses || [];
   const categories = [
     ...new Set(
@@ -132,9 +155,15 @@ export function Catalog() {
           <option value="popular">Most popular</option>
         </select>
       </div>
-      <ErrorMessage>{error}</ErrorMessage>
       {loading ? (
         <Loading />
+      ) : error ? (
+        <div className="catalog-message">
+          <ErrorMessage>{error}</ErrorMessage>
+          <button onClick={() => setRetry((value) => value + 1)}>
+            Try again
+          </button>
+        </div>
       ) : (
         <>
           <p className="muted">{courses.length} courses found</p>

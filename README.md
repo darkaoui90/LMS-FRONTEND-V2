@@ -11,7 +11,7 @@ npm install
 npm run dev -- --port 5174 --strictPort
 ```
 
-Open `http://localhost:5174`. The API URL comes from `.env.local` (`http://localhost:3002` in this workspace). The V2 backend allows this frontend origin.
+Open `http://localhost:5174`. The frontend forwards `/api` requests to the V2 backend at `http://localhost:3002`. No local API URL setting is needed. If you deploy the frontend separately, set `VITE_API_URL` to the deployed backend origin before building, and allow the frontend origin in backend CORS settings.
 
 ## Pages
 
