@@ -1468,3 +1468,52 @@ a:hover {
     margin-top: 7px;
   }
 }
+
+/* Small finishing touches for the public catalog */
+.page-content {
+  max-width: 1280px;
+  padding-top: 38px;
+}
+.topbar {
+  padding-inline: max(4%, calc((100vw - 1180px) / 2));
+}
+.hero {
+  box-shadow: 0 24px 54px #123d4e20;
+}
+.catalog-filters {
+  box-shadow: 0 10px 28px #143b4b09;
+}
+.catalog-card {
+  height: 100%;
+}
+.catalog-card:hover {
+  border-color: #a7d6cb;
+}
+.catalog-message {
+  padding: 32px;
+  margin: 20px 0 42px;
+  border: 1px solid #dce8e9;
+  border-radius: 17px;
+  background: #fff;
+  text-align: center;
+  color: #627783;
+}
+.catalog-message .error {
+  max-width: 570px;
+  margin: 0 auto 18px;
+}
+@media (max-width: 650px) {
+  .page-content {
+    padding: 24px 5% 52px;
+  }
+  .hero {
+    min-height: 0;
+    margin-bottom: 36px;
+  }
+  .hero > div:first-child {
+    padding: 42px 28px;
+  }
+  .catalog-message {
+    padding: 24px;
+  }
+}
