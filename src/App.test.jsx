@@ -79,9 +79,23 @@ afterEach(() => {
 });
 
 describe("V2 pages", () => {
+  it("shows a retry when courses cannot load", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockImplementation(async () => reply({ courses: [firstCourse] }));
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.pushState({}, "", "/courses");
+    render(<App />);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("0 courses found")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("React Basics")).toBeTruthy();
+  });
+
   it("loads the public catalog and searches through the API", async () => {
     const fetchMock = vi.fn(async (url) => {
-      const query = new URL(url).searchParams;
+      const query = new URL(url, window.location.origin).searchParams;
       const courses = query.get("keyword")
         ? [firstCourse]
         : [firstCourse, secondCourse];
@@ -124,7 +138,7 @@ describe("V2 pages", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url) => {
-        const path = new URL(url).pathname;
+        const path = new URL(url, window.location.origin).pathname;
         if (path === "/api/auth/login")
           return new Response(
             JSON.stringify({
@@ -172,7 +186,7 @@ describe("V2 pages", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url) => {
-        const path = new URL(url).pathname;
+        const path = new URL(url, window.location.origin).pathname;
         if (path === "/api/profiles/me")
           return reply({
             user: { id: "learner1", name: "Lee", role: "learner" },
@@ -204,7 +218,7 @@ describe("V2 pages", () => {
     let enrolled = false;
     let completed = false;
     const fetchMock = vi.fn(async (url, options = {}) => {
-      const path = new URL(url).pathname;
+      const path = new URL(url, window.location.origin).pathname;
       if (path === "/api/profiles/me")
         return reply({
           user: { id: "learner1", name: "Lee", role: "learner" },
@@ -288,7 +302,7 @@ describe("V2 pages", () => {
     let modules = [];
     let uploadedBody;
     const fetchMock = vi.fn(async (url, options = {}) => {
-      const path = new URL(url).pathname;
+      const path = new URL(url, window.location.origin).pathname;
       if (path === "/api/profiles/me")
         return reply({
           user: { id: "trainer1", name: "Taylor", role: "trainer" },
@@ -355,7 +369,7 @@ describe("V2 pages", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url, options = {}) => {
-        const path = new URL(url).pathname;
+        const path = new URL(url, window.location.origin).pathname;
         if (path === "/api/profiles/me")
           return reply({
             user: { id: "trainer1", name: "Taylor", role: "trainer" },
@@ -417,7 +431,7 @@ describe("V2 pages", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url, options = {}) => {
-        const path = new URL(url).pathname;
+        const path = new URL(url, window.location.origin).pathname;
         if (path === "/api/profiles/me")
           return reply({
             user: { id: "trainer1", name: "Taylor", role: "trainer" },
