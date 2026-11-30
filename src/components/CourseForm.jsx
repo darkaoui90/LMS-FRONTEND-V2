@@ -6,6 +6,9 @@ function CourseForm({ course, onSave, onCancel }) {
   const [objectives, setObjectives] = useState(
     course?.objectives?.join("\n") || "",
   );
+  const [prerequisites, setPrerequisites] = useState(
+    course?.prerequisites?.join("\n") || "",
+  );
   const [category, setCategory] = useState(course?.category || "");
   const [level, setLevel] = useState(course?.level || "beginner");
   const [duration, setDuration] = useState(
@@ -39,6 +42,10 @@ function CourseForm({ course, onSave, onCancel }) {
         title: title.trim(),
         description: description.trim(),
         objectives: objectiveList,
+        prerequisites: prerequisites
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
         category: category.trim(),
         level,
         estimatedDuration: Number(duration),
@@ -81,6 +88,14 @@ function CourseForm({ course, onSave, onCancel }) {
         value={objectives}
         onChange={(event) => setObjectives(event.target.value)}
         required
+      />
+      <label htmlFor="course-prerequisites">
+        Prerequisites (one per line, optional)
+      </label>
+      <textarea
+        id="course-prerequisites"
+        value={prerequisites}
+        onChange={(event) => setPrerequisites(event.target.value)}
       />
       <label htmlFor="course-category">Category</label>
       <input
